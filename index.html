@@ -485,6 +485,17 @@
     </div>
     <div class="carrito-items" id="carrito-items"></div>
     <div class="carrito-pie">
+      <div class="carrito-datos-cliente" style="display:grid;gap:8px;margin-bottom:4px;">
+        <input type="text" id="carrito-cliente-nombre" placeholder="Tu nombre *" required
+          style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--borde);background:var(--fondo);color:var(--texto);font-size:0.9rem;" />
+        <input type="tel" id="carrito-cliente-telefono" placeholder="Tu teléfono (10 dígitos) *" required
+          style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--borde);background:var(--fondo);color:var(--texto);font-size:0.9rem;" />
+        <select id="carrito-cliente-entrega"
+          style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--borde);background:var(--fondo);color:var(--texto);font-size:0.9rem;">
+          <option value="Recoger en local (Coatepec)">Recoger en local (Coatepec)</option>
+          <option value="Acordar punto de entrega">Acordar punto de entrega</option>
+        </select>
+      </div>
       <div class="carrito-total"><span>Total</span><strong id="carrito-total">$0</strong></div>
       <button type="button" class="btn btn-neon btn-bloque" id="btn-enviar-pedido" onclick="enviarPedidoWhatsApp()">Enviar pedido por WhatsApp</button>
       <p class="carrito-nota">[ el pago y la entrega se acuerdan por WhatsApp ]</p>
