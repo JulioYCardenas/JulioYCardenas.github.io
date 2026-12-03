@@ -252,3 +252,14 @@ cargarDesdeHoja().then(() => {
   guardarCarrito();
   refrescarTodo();
 });
+
+/* BIT-IO — mejoras.js
+   Ajustes de accesibilidad y enlaces sin interferir con la lógica de variantes de script.js */
+
+document.addEventListener("DOMContentLoaded", () => {
+  const btnMenu = document.querySelector("#btn-menu");
+  if (btnMenu) {
+    btnMenu.setAttribute("aria-expanded", "false");
+    btnMenu.setAttribute("aria-controls", "nav-enlaces");
+  }
+});
