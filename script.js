@@ -14,10 +14,9 @@ const CONFIG = {
   mapa: "https://maps.google.com/maps?q=Carr.%20Nueva%20Xalapa-Coatepec%20108%2C%20Coatepec%2C%2091500%20Coatepec%2C%20Ver.&t=&z=16&ie=UTF8&iwloc=&output=embed",
   github: "https://github.com/JulioYCardenas",
   instagramUsuario: "@electronica_bitio",
-  // 1. Pega aquí el enlace CSV publicado de la pestaña "Catalogo":
- // 1. Pega aquí el enlace CSV publicado de la pestaña "Catalogo":
+  // 1. Enlace CSV publicado de la pestaña "Catalogo":
   hoja: "https://docs.google.com/spreadsheets/d/e/2PACX-1vT3xRhm4PK_fEof02YVX2vlES3Jb418q0JINU6PGA1X0kGnFVeBVs-K0BaSdnB3bjTh7KunuPWBAp7p/pub?gid=0&single=true&output=csv",
-  // 2. Pega aquí la URL de la Web App de Apps Script para descontar stock y guardar pedidos:
+  // 2. URL de la Web App de Apps Script para descontar stock y guardar pedidos:
   webhookPedidos: "https://script.google.com/macros/s/AKfycbyrEO6m78sWIQXmQq8OVBHqx0ho7dmXy-taN2AStZq1IXiFroq7LNh0rHMx-hXxkZ3jqg/exec",
   redes: {
     facebook: "#",
@@ -665,20 +664,6 @@ function enviarPedidoWhatsApp() {
   window.open(linkWhatsApp(mensaje), "_blank");
 }
 
-  const total = totalCarrito();
-  const mensaje = "Hola Bit-IO, quiero hacer un pedido:\n" + lineas.join("\n") +
-    "\nTotal: " + formatoPrecio(total) + " MXN\n\n¿Me ayudan a confirmar la entrega? Gracias.";
-
-  registrarPedidoEnSheet({
-    tipo: "Pedido Carrito",
-    detalle: lineas.join(" | "),
-    total: total,
-    items: itemsPayload
-  });
-
-  window.open(linkWhatsApp(mensaje), "_blank");
-}
-
 /* =====================================================================
    8) APARTADOS
 ===================================================================== */
@@ -973,6 +958,25 @@ function aplicarConfig() {
 /* =====================================================================
    16) ARRANQUE
 ===================================================================== */
+function verificarEnlaceDirecto() {
+  const params = new URLSearchParams(window.location.search);
+  const prodId = params.get("producto");
+  if (prodId && PRODUCTOS.some(p => p.id === prodId)) {
+    abrirDetalle(prodId);
+  }
+}
+
+$("#detalle-compartir")?.addEventListener("click", () => {
+  if (!detalleIdActual) return;
+  const url = window.location.origin + window.location.pathname + "?producto=" + encodeURIComponent(detalleIdActual);
+  navigator.clipboard.writeText(url).then(() => {
+    const btn = $("#detalle-compartir");
+    const orig = btn.textContent;
+    btn.textContent = "¡Enlace copiado!";
+    setTimeout(() => { btn.textContent = orig; }, 2000);
+  });
+});
+
 renderFiltros();
 renderCategoriasDestacadas();
 renderCatalogo();
@@ -995,24 +999,6 @@ cargarDesdeHoja().then(() => {
     if (stock > 0 && carrito[clave] > stock) carrito[clave] = stock;
     else if (stock === 0) delete carrito[clave];
   });
-   function verificarEnlaceDirecto() {
-  const params = new URLSearchParams(window.location.search);
-  const prodId = params.get("producto");
-  if (prodId && PRODUCTOS.some(p => p.id === prodId)) {
-    abrirDetalle(prodId);
-  }
-}
-
-$("#detalle-compartir")?.addEventListener("click", () => {
-  if (!detalleIdActual) return;
-  const url = window.location.origin + window.location.pathname + "?producto=" + encodeURIComponent(detalleIdActual);
-  navigator.clipboard.writeText(url).then(() => {
-    const btn = $("#detalle-compartir");
-    const orig = btn.textContent;
-    btn.textContent = "¡Enlace copiado!";
-    setTimeout(() => { btn.textContent = orig; }, 2000);
-  });
-});
   guardarCarrito();
   renderCategoriasDestacadas();
   renderCatalogo();
@@ -1020,4 +1006,5 @@ $("#detalle-compartir")?.addEventListener("click", () => {
   actualizarContador();
   poblarSelect();
   actualizarLimiteApartado();
+  verificarEnlaceDirecto();
 });
