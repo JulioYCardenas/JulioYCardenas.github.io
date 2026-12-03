@@ -995,6 +995,24 @@ cargarDesdeHoja().then(() => {
     if (stock > 0 && carrito[clave] > stock) carrito[clave] = stock;
     else if (stock === 0) delete carrito[clave];
   });
+   function verificarEnlaceDirecto() {
+  const params = new URLSearchParams(window.location.search);
+  const prodId = params.get("producto");
+  if (prodId && PRODUCTOS.some(p => p.id === prodId)) {
+    abrirDetalle(prodId);
+  }
+}
+
+$("#detalle-compartir")?.addEventListener("click", () => {
+  if (!detalleIdActual) return;
+  const url = window.location.origin + window.location.pathname + "?producto=" + encodeURIComponent(detalleIdActual);
+  navigator.clipboard.writeText(url).then(() => {
+    const btn = $("#detalle-compartir");
+    const orig = btn.textContent;
+    btn.textContent = "¡Enlace copiado!";
+    setTimeout(() => { btn.textContent = orig; }, 2000);
+  });
+});
   guardarCarrito();
   renderCategoriasDestacadas();
   renderCatalogo();
