@@ -615,16 +615,55 @@ function enviarPedidoWhatsApp() {
   const claves = idsValidos();
   if (claves.length === 0) return;
 
+  const inputNombre   = $("#carrito-cliente-nombre");
+  const inputTelefono = $("#carrito-cliente-telefono");
+  const selectEntrega = $("#carrito-cliente-entrega");
+
+  const cliente  = (inputNombre.value || "").trim();
+  const telefono = (inputTelefono.value || "").trim();
+  const entrega  = selectEntrega ? selectEntrega.value : "Recoger en local";
+
+  if (!cliente) {
+    inputNombre.focus();
+    alert("Por favor escribe tu nombre para registrar el pedido.");
+    return;
+  }
+  if (!telefono) {
+    inputTelefono.focus();
+    alert("Por favor escribe tu teléfono de contacto.");
+    return;
+  }
+
   const itemsPayload = [];
   const lineas = claves.map(clave => {
     const { id, variante } = parseClave(clave);
-    const precio = precioEnCarrito(clave);
-    const nombre = nombreEnCarrito(clave);
+    const precio   = precioEnCarrito(clave);
+    const nombre   = nombreEnCarrito(clave);
     const cantidad = carrito[clave];
     itemsPayload.push({ id, variante, cantidad });
     const precioLinea = precio > 0 ? formatoPrecio(precio * cantidad) : "precio a confirmar";
     return "• " + cantidad + " × " + nombre + " — " + precioLinea;
   });
+
+  const total = totalCarrito();
+  const mensaje = "Hola Bit-IO, quiero hacer un pedido:\n" +
+    "• Nombre: " + cliente + "\n" +
+    "• Teléfono: " + telefono + "\n" +
+    "• Entrega: " + entrega + "\n\n" +
+    lineas.join("\n") +
+    "\nTotal: " + formatoPrecio(total) + " MXN\n\n¿Me ayudan a confirmar? Gracias.";
+
+  registrarPedidoEnSheet({
+    tipo: "Pedido Carrito (" + entrega + ")",
+    cliente: cliente,
+    telefono: telefono,
+    detalle: lineas.join(" | "),
+    total: total,
+    items: itemsPayload
+  });
+
+  window.open(linkWhatsApp(mensaje), "_blank");
+}
 
   const total = totalCarrito();
   const mensaje = "Hola Bit-IO, quiero hacer un pedido:\n" + lineas.join("\n") +
