@@ -1,5 +1,5 @@
 /* =====================================================================
-   BIT-IO — SCRIPT COMPLETO
+   BIT-IO — SCRIPT COMPLETO CON INTEGRACIÓN GOOGLE SHEETS & DRIVE
 ===================================================================== */
 
 /* =====================================================================
@@ -14,7 +14,11 @@ const CONFIG = {
   mapa: "https://maps.google.com/maps?q=Carr.%20Nueva%20Xalapa-Coatepec%20108%2C%20Coatepec%2C%2091500%20Coatepec%2C%20Ver.&t=&z=16&ie=UTF8&iwloc=&output=embed",
   github: "https://github.com/JulioYCardenas",
   instagramUsuario: "@electronica_bitio",
-  hoja: "", // <- pega aquí el enlace CSV de tu Google Sheet
+  // 1. Pega aquí el enlace CSV publicado de la pestaña "Catalogo":
+ // 1. Pega aquí el enlace CSV publicado de la pestaña "Catalogo":
+  hoja: "https://docs.google.com/spreadsheets/d/e/2PACX-1vT3xRhm4PK_fEof02YVX2vlES3Jb418q0JINU6PGA1X0kGnFVeBVs-K0BaSdnB3bjTh7KunuPWBAp7p/pub?gid=0&single=true&output=csv",
+  // 2. Pega aquí la URL de la Web App de Apps Script para descontar stock y guardar pedidos:
+  webhookPedidos: "https://script.google.com/macros/s/AKfycbyrEO6m78sWIQXmQq8OVBHqx0ho7dmXy-taN2AStZq1IXiFroq7LNh0rHMx-hXxkZ3jqg/exec",
   redes: {
     facebook: "#",
     instagram: "https://www.instagram.com/electronica_bitio/",
@@ -23,7 +27,7 @@ const CONFIG = {
 };
 
 /* =====================================================================
-   2) GRUPOS, SUBCATEGORÍAS Y PRODUCTOS
+   2) GRUPOS, SUBCATEGORÍAS Y CATÁLOGO DE RESPALDO
 ===================================================================== */
 const GRUPOS = [
   {
@@ -80,103 +84,10 @@ const GRUPOS = [
   }
 ];
 
-const CATEGORIAS = GRUPOS.map(g => g.nombre);
-
-const PRODUCTOS = [
-  { id: "resistencias", sub: "resistencias", nombre: "Resistencias", categoria: "Pasivos",
-    descripcion: "Resistencias de carbón 1/4 W. Elige el valor que necesitas.",
-    precio: 1, stock: 200,
-    variantes: [
-      { valor: "100 Ω",  precio: 1, stock: 40 },
-      { valor: "220 Ω",  precio: 1, stock: 40 },
-      { valor: "330 Ω",  precio: 1, stock: 35 },
-      { valor: "470 Ω",  precio: 1, stock: 30 },
-      { valor: "1 kΩ",   precio: 1, stock: 40 },
-      { valor: "2.2 kΩ", precio: 1, stock: 25 },
-      { valor: "4.7 kΩ", precio: 1, stock: 25 },
-      { valor: "10 kΩ",  precio: 1, stock: 40 },
-      { valor: "47 kΩ",  precio: 1, stock: 20 },
-      { valor: "100 kΩ", precio: 1, stock: 20 }
-    ]
-  },
-  { id: "kit-resistencias", sub: "resistencias", nombre: "Kit 100 resistencias surtidas",
-    categoria: "Pasivos", descripcion: "Los valores más usados, listos para cualquier circuito.",
-    precio: 95, stock: 12 },
-  { id: "cap-ceramico", sub: "cap-ceramicos", nombre: "Capacitores cerámicos",
-    categoria: "Pasivos", descripcion: "Desacopla la alimentación de tus chips.",
-    precio: 1, stock: 150,
-    variantes: [
-      { valor: "10 pF",  precio: 1, stock: 30 },
-      { valor: "100 pF", precio: 1, stock: 30 },
-      { valor: "10 nF",  precio: 1, stock: 30 },
-      { valor: "100 nF", precio: 1, stock: 60 }
-    ]
-  },
-  { id: "cap-electro", sub: "cap-electro", nombre: "Capacitores electrolíticos",
-    categoria: "Pasivos", descripcion: "Para fuentes de poder, 555 y amplificadores.",
-    precio: 3, stock: 80,
-    variantes: [
-      { valor: "10 µF 16 V",  precio: 3, stock: 20 },
-      { valor: "47 µF 16 V",  precio: 3, stock: 20 },
-      { valor: "100 µF 16 V", precio: 3, stock: 25 },
-      { valor: "470 µF 25 V", precio: 4, stock: 15 }
-    ]
-  },
-  { id: "transistores", sub: "transistores", nombre: "Transistores BJT",
-    categoria: "Semiconductores", descripcion: "Para conmutar cargas y amplificar señales.",
-    precio: 5, stock: 75,
-    variantes: [
-      { valor: "2N2222 NPN",        precio: 5,  stock: 20 },
-      { valor: "2N3904 NPN",        precio: 5,  stock: 20 },
-      { valor: "2N3906 PNP",        precio: 5,  stock: 20 },
-      { valor: "TIP120 Darlington", precio: 30, stock: 15 }
-    ]
-  },
-  { id: "leds", sub: "leds", nombre: "LEDs 5 mm",
-    categoria: "Semiconductores", descripcion: "LEDs difusos de 5 mm para indicadores y proyectos.",
-    precio: 2, stock: 200,
-    variantes: [
-      { valor: "Rojo",     precio: 2, stock: 60 },
-      { valor: "Verde",    precio: 2, stock: 60 },
-      { valor: "Azul",     precio: 2, stock: 40 },
-      { valor: "Amarillo", precio: 2, stock: 40 }
-    ]
-  },
-  { id: "diodos", sub: "diodos", nombre: "Diodos",
-    categoria: "Semiconductores", descripcion: "Rectificación y protección en tus circuitos.",
-    precio: 3, stock: 80,
-    variantes: [
-      { valor: "1N4007", precio: 3, stock: 40 },
-      { valor: "1N4148", precio: 2, stock: 40 }
-    ]
-  },
-  { id: "timer555", sub: "timer555", nombre: "Timer NE555",
-    categoria: "CI", descripcion: "El CI más versátil: temporizadores, osciladores y PWM.",
-    precio: 10, stock: 25 },
-  { id: "arduino-uno", sub: "arduino", nombre: "Arduino Uno R3 (compatible)",
-    categoria: "Microcontroladores", descripcion: "La opción más común para empezar a programar electrónica.",
-    precio: 320, stock: 9 },
-  { id: "esp32", sub: "esp32", nombre: "ESP32 DevKit WiFi + Bluetooth",
-    categoria: "Microcontroladores", descripcion: "Doble núcleo y conectividad inalámbrica para IoT.",
-    precio: 185, stock: 11 },
-  { id: "raspi-pico", sub: "raspipico", nombre: "Raspberry Pi Pico",
-    categoria: "Microcontroladores", descripcion: "RP2040, programable en MicroPython y C/C++.",
-    precio: 150, stock: 7 },
-  { id: "hcsr04", sub: "ultrasonido", nombre: "Sensor ultrasónico HC-SR04",
-    categoria: "Sensores", descripcion: "Mide distancias de 2 a 400 cm.",
-    precio: 45, stock: 18 },
-  { id: "dht11", sub: "temperatura", nombre: "Sensor DHT11 temperatura y humedad",
-    categoria: "Sensores", descripcion: "Lecturas digitales para estaciones climáticas.",
-    precio: 38, stock: 16 },
-  { id: "motor-dc", sub: "motores-dc", nombre: "Motor DC 3–6 V con caja reductora",
-    categoria: "Actuadores", descripcion: "Para carritos y ruedas escolares.",
-    precio: 55, stock: 10 },
-  { id: "stepper-28byj", sub: "steppers", nombre: "Motor paso a paso 28BYJ-48 + ULN2003",
-    categoria: "Actuadores", descripcion: "Movimientos precisos para brazos robóticos.",
-    precio: 85, stock: 8 },
-  { id: "sg90", sub: "servos", nombre: "Servomotor SG90 9 g",
-    categoria: "Actuadores", descripcion: "Giro 0° a 180°, compatible con Arduino y ESP32.",
-    precio: 60, stock: 14 }
+let PRODUCTOS = [
+  { id: "timer555", sub: "timer555", nombre: "Timer NE555", categoria: "CI", descripcion: "El CI más versátil: temporizadores, osciladores y PWM.", precio: 10, stock: 25 },
+  { id: "arduino-uno", sub: "arduino", nombre: "Arduino Uno R3 (compatible)", categoria: "Microcontroladores", descripcion: "La opción más común para empezar a programar electrónica.", precio: 320, stock: 9 },
+  { id: "esp32", sub: "esp32", nombre: "ESP32 DevKit WiFi + Bluetooth", categoria: "Microcontroladores", descripcion: "Doble núcleo y conectividad inalámbrica para IoT.", precio: 185, stock: 11 }
 ];
 
 /* =====================================================================
@@ -278,16 +189,15 @@ function productosFiltrados() {
     if (grupoActivo !== "Todas") {
       const grupo = GRUPOS.find(g => g.id === grupoActivo);
       if (!grupo) return false;
-      if (!grupo.subs.some(s => s.id === p.sub)) return false;
+      if (!grupo.subs.some(s => s.id === p.sub) && p.categoria.toLowerCase() !== grupo.nombre.toLowerCase()) return false;
       if (subActiva && p.sub !== subActiva) return false;
     }
-    if (texto) return (p.nombre + " " + p.descripcion).toLowerCase().includes(texto);
+    if (texto) return (p.nombre + " " + p.descripcion + " " + p.categoria).toLowerCase().includes(texto);
     return true;
   });
 }
 
 function precioMostrar(p) {
-  // Sin precio definido o precio 0 -> "Preguntar por disponibilidad"
   if (!p.precio || p.precio === 0) return "Preguntar por disponibilidad";
   if (p.variantes && p.variantes.length) {
     const precios = p.variantes.map(v => v.precio).filter(x => x > 0);
@@ -317,8 +227,8 @@ function tarjetaHTML(producto, indice) {
     ? `<img src="${producto.imagen}" alt="${producto.nombre}" loading="lazy" onerror="this.remove()">`
     : "";
   return `
-  <article class="tarjeta-producto" style="--i:${indice}">
-    <div class="producto-img">
+  <article class="tarjeta-producto" style="--i:${indice}" data-testid="tarjeta-${producto.id}">
+    <div class="producto-img" data-testid="imagen-${producto.id}">
       ${ICONO_CHIP}${foto}
       <span class="producto-img-etiqueta">${producto.categoria}</span>
     </div>
@@ -330,9 +240,11 @@ function tarjetaHTML(producto, indice) {
         <span class="tarjeta-stock${agotado ? " agotado" : ""}">${stockInfo.texto}</span>
       </div>
       <button type="button" class="btn btn-neon btn-bloque"
+        data-testid="agregar-carrito-${producto.id}"
         onclick="abrirDetalle('${producto.id}')"
         ${agotado ? "disabled" : ""}>Agregar al carrito</button>
       <button type="button" class="btn btn-borde btn-bloque"
+        data-testid="apartar-${producto.id}"
         onclick="abrirApartado('${producto.id}')"
         ${agotado ? "disabled" : ""}>Apartar</button>
     </div>
@@ -352,8 +264,9 @@ function renderCatalogo() {
 function renderCategoriasDestacadas() {
   const contenedor = $("#categorias-destacadas");
   if (!contenedor) return;
+  contenedor.innerHTML = "";
   GRUPOS.forEach(g => {
-    const cantidad = PRODUCTOS.filter(p => g.subs.some(s => s.id === p.sub)).length;
+    const cantidad = PRODUCTOS.filter(p => g.subs.some(s => s.id === p.sub) || p.categoria.toLowerCase() === g.nombre.toLowerCase()).length;
     const boton    = document.createElement("button");
     boton.type     = "button";
     boton.className = "cat-tarjeta";
@@ -410,22 +323,18 @@ function actualizarDetalleUI() {
   const precio    = precioDetalle();
   const enCarrito = carrito[claveCarrito()] || 0;
 
-  // Precio
   $("#detalle-precio").textContent = precio > 0 ? formatoPrecio(precio) : "Preguntar por disponibilidad";
 
-  // Stock
   const stockEl = $("#detalle-stock-txt");
   if (stock > 0) { stockEl.textContent = "Stock disponible: " + stock; stockEl.className = "detalle-stock"; }
   else if (!p.stock && !p.variantes) { stockEl.textContent = "Preguntar por disponibilidad"; stockEl.className = "detalle-stock"; }
   else { stockEl.textContent = "Agotado"; stockEl.className = "detalle-stock agotado"; }
 
-  // Cantidad
   const max = Math.max(0, stock - enCarrito);
   const qty = parseInt($("#detalle-qty").value) || 1;
   $("#detalle-qty").max = max > 0 ? max : 1;
   if (qty > max && max > 0) $("#detalle-qty").value = max;
 
-  // Ya en carrito
   const infoCarrito = $("#detalle-en-carrito");
   if (enCarrito > 0) {
     infoCarrito.textContent = "Ya tienes " + enCarrito + " en el carrito.";
@@ -434,8 +343,7 @@ function actualizarDetalleUI() {
     infoCarrito.classList.add("oculto");
   }
 
-  // Botón agregar
-  const sinStock  = stock === 0;
+  const sinStock    = stock === 0;
   const sinVariante = p.variantes && p.variantes.length && !detalleVariante;
   $("#detalle-agregar").disabled = sinStock || sinVariante;
   $("#detalle-apartar").disabled = stock === 0;
@@ -452,7 +360,6 @@ function abrirDetalle(id) {
   $("#detalle-nombre").textContent    = p.nombre;
   $("#detalle-qty").value             = 1;
 
-  // Foto
   if (p.imagen) {
     $("#detalle-img-foto").src = p.imagen;
     $("#detalle-img-foto").alt = p.nombre;
@@ -463,7 +370,6 @@ function abrirDetalle(id) {
     $("#detalle-img-placeholder").classList.remove("oculto");
   }
 
-  // Variantes
   const contVar  = $("#detalle-variantes");
   const chipsVar = $("#detalle-variantes-chips");
   chipsVar.innerHTML = "";
@@ -545,9 +451,6 @@ $("#detalle-fondo").addEventListener("click", e => {
 });
 $("#detalle-cerrar").addEventListener("click", cerrarDetalle);
 
-/* =====================================================================
-   5c) ANIMACIÓN DEL ÍCONO DEL CARRITO
-===================================================================== */
 function animarIconoCarrito() {
   const btn = $("#btn-carrito");
   btn.classList.remove("carrito-pop");
@@ -575,7 +478,7 @@ function renderGithub() {
 }
 
 /* =====================================================================
-   7) CARRITO (claves = "id" o "id||variante")
+   7) CARRITO + ENVÍO AUTOMÁTICO A SHEETS
 ===================================================================== */
 let carrito = {};
 try { carrito = JSON.parse(localStorage.getItem("bitio_carrito")) || {}; } catch(e) { carrito = {}; }
@@ -657,7 +560,7 @@ function renderCarrito() {
     return;
   }
   cont.innerHTML = claves.map(clave => {
-    const { id, variante } = parseClave(clave);
+    const { id } = parseClave(clave);
     const p       = PRODUCTOS.find(x => x.id === id);
     const claveJs = clave.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
     const quitar  = `<button type="button" class="carrito-quitar" aria-label="Eliminar" onclick="quitarDelCarrito('${claveJs}')">×</button>`;
@@ -698,19 +601,42 @@ function cerrarCarrito() {
   if (focoPrevio) focoPrevio.focus();
 }
 
+function registrarPedidoEnSheet(payload) {
+  if (!CONFIG.webhookPedidos) return;
+  fetch(CONFIG.webhookPedidos, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  }).catch(() => {});
+}
+
 function enviarPedidoWhatsApp() {
   const claves = idsValidos();
   if (claves.length === 0) return;
+
+  const itemsPayload = [];
   const lineas = claves.map(clave => {
-    const precio     = precioEnCarrito(clave);
-    const nombre     = nombreEnCarrito(clave);
-    const precioLinea = precio > 0
-      ? formatoPrecio(precio * carrito[clave])
-      : "precio a confirmar";
-    return "• " + carrito[clave] + " × " + nombre + " — " + precioLinea;
+    const { id, variante } = parseClave(clave);
+    const precio = precioEnCarrito(clave);
+    const nombre = nombreEnCarrito(clave);
+    const cantidad = carrito[clave];
+    itemsPayload.push({ id, variante, cantidad });
+    const precioLinea = precio > 0 ? formatoPrecio(precio * cantidad) : "precio a confirmar";
+    return "• " + cantidad + " × " + nombre + " — " + precioLinea;
   });
+
+  const total = totalCarrito();
   const mensaje = "Hola Bit-IO, quiero hacer un pedido:\n" + lineas.join("\n") +
-    "\nTotal: " + formatoPrecio(totalCarrito()) + " MXN\n\n¿Me ayudan a confirmar la entrega? Gracias.";
+    "\nTotal: " + formatoPrecio(total) + " MXN\n\n¿Me ayudan a confirmar la entrega? Gracias.";
+
+  registrarPedidoEnSheet({
+    tipo: "Pedido Carrito",
+    detalle: lineas.join(" | "),
+    total: total,
+    items: itemsPayload
+  });
+
   window.open(linkWhatsApp(mensaje), "_blank");
 }
 
@@ -733,7 +659,9 @@ function actualizarLimiteApartado() {
   const input    = $("#apartado-cantidad");
   const ayuda    = $("#apartado-ayuda");
   if (!producto) { input.removeAttribute("max"); ayuda.textContent = ""; return; }
-  const stock = producto.stock || 0;
+  const stock = producto.variantes && producto.variantes.length
+    ? producto.variantes.reduce((s, v) => s + (v.stock || 0), 0)
+    : (producto.stock || 0);
   if (stock > 0) {
     input.max = stock;
     if (Number(input.value) > stock) input.value = stock;
@@ -764,13 +692,24 @@ function enviarApartado(evento) {
   evento.preventDefault();
   const datos    = new FormData(evento.target);
   const producto = PRODUCTOS.find(p => p.id === datos.get("producto"));
+  const cantidad = Number(datos.get("cantidad")) || 1;
   const mensaje  = "Hola Bit-IO, quiero apartar un producto:\n" +
     "• Producto: "  + producto.nombre       + "\n" +
-    "• Cantidad: "  + datos.get("cantidad") + "\n" +
+    "• Cantidad: "  + cantidad              + "\n" +
     "• Nombre: "    + datos.get("nombre")   + "\n" +
     "• Teléfono: "  + datos.get("telefono") + "\n" +
     "• Fecha de recolección: " + datos.get("fecha") + "\n\n" +
     "¿Me confirman disponibilidad y punto de entrega? Gracias.";
+
+  registrarPedidoEnSheet({
+    tipo: "Apartado (" + datos.get("fecha") + ")",
+    cliente: datos.get("nombre"),
+    telefono: datos.get("telefono"),
+    detalle: cantidad + " × " + producto.nombre,
+    total: (producto.precio || 0) * cantidad,
+    items: [{ id: producto.id, variante: "", cantidad: cantidad }]
+  });
+
   window.open(linkWhatsApp(mensaje), "_blank");
   evento.target.reset();
   cerrarApartado();
@@ -868,7 +807,7 @@ document.addEventListener("keydown", e => {
 });
 
 /* =====================================================================
-   14) DATOS DESDE GOOGLE SHEETS (precio, stock y foto)
+   14) CARGA COMPLETA DESDE GOOGLE SHEETS (productos, variantes y fotos)
 ===================================================================== */
 function leerCSV(texto) {
   const filas = [];
@@ -892,7 +831,7 @@ function leerCSV(texto) {
 
 function aNumero(v) {
   const n = parseFloat(String(v).replace(/[^0-9.\-]/g, ""));
-  return isNaN(n) ? null : n;
+  return isNaN(n) ? 0 : n;
 }
 
 function aImagenDrive(texto) {
@@ -907,34 +846,58 @@ async function cargarDesdeHoja() {
     const r = await fetch(CONFIG.hoja, { cache: "no-store" });
     if (!r.ok) throw new Error("HTTP " + r.status);
     const filas = leerCSV(await r.text());
-    const cab   = filas.shift().map(c => c.trim().toLowerCase());
-    const col   = n => cab.indexOf(n);
+    if (filas.length < 2) return;
+
+    const cab = filas.shift().map(c => c.trim().toLowerCase());
+    const col = n => cab.indexOf(n);
+    const mapaProductos = new Map();
+
     filas.forEach(f => {
-      // Busca por id de producto o por id||variante
-      const rawId = (f[col("id")] || "").trim();
-      const { id, variante } = parseClave(rawId);
-      const p = PRODUCTOS.find(x => x.id === id);
-      if (!p) return;
-      if (variante && p.variantes) {
-        // Actualiza la variante específica
-        const v = p.variantes.find(x => x.valor === variante);
-        if (!v) return;
-        const precio = aNumero(f[col("precio")]);
-        const stock  = aNumero(f[col("stock")]);
-        if (precio !== null) v.precio = precio;
-        if (stock  !== null) v.stock  = Math.max(0, Math.floor(stock));
+      const id = (f[col("id")] || "").trim();
+      if (!id) return;
+
+      const variante    = col("variante") !== -1 ? (f[col("variante")] || "").trim() : "";
+      const nombre      = (f[col("nombre")] || id).trim();
+      const categoria   = (f[col("categoria")] || "Otros").trim();
+      const sub         = col("subcategoria") !== -1 ? (f[col("subcategoria")] || "").trim() : "";
+      const descripcion = col("descripcion") !== -1 ? (f[col("descripcion")] || "").trim() : "";
+      const precio      = aNumero(f[col("precio")]);
+      const stock       = Math.max(0, Math.floor(aNumero(f[col("stock")])));
+      const foto        = aImagenDrive(f[col("foto")]);
+
+      if (!mapaProductos.has(id)) {
+        mapaProductos.set(id, {
+          id,
+          sub,
+          nombre,
+          categoria,
+          descripcion,
+          precio,
+          stock,
+          imagen: foto || "",
+          variantes: []
+        });
+      }
+
+      const prod = mapaProductos.get(id);
+      if (foto && !prod.imagen) prod.imagen = foto;
+
+      if (variante) {
+        prod.variantes.push({ valor: variante, precio, stock });
       } else {
-        // Actualiza el producto general
-        const precio = aNumero(f[col("precio")]);
-        const stock  = aNumero(f[col("stock")]);
-        if (precio !== null) p.precio = precio;
-        if (stock  !== null) p.stock  = Math.max(0, Math.floor(stock));
-        const foto = aImagenDrive(f[col("foto")]);
-        if (foto) p.imagen = foto;
+        prod.precio = precio;
+        prod.stock  = stock;
       }
     });
+
+    if (mapaProductos.size > 0) {
+      PRODUCTOS = Array.from(mapaProductos.values()).map(p => {
+        if (p.variantes.length === 0) delete p.variantes;
+        return p;
+      });
+    }
   } catch(err) {
-    console.warn("No se pudo leer la hoja; se usan datos del código.", err);
+    console.warn("No se pudo leer la hoja; se usan datos de respaldo.", err);
   }
 }
 
@@ -983,7 +946,6 @@ aplicarConfig();
 $("#apartado-fecha").min = new Date().toISOString().split("T")[0];
 
 cargarDesdeHoja().then(() => {
-  // Ajusta carrito al stock real
   Object.keys(carrito).forEach(clave => {
     const { id, variante } = parseClave(clave);
     const p = PRODUCTOS.find(x => x.id === id);
@@ -995,6 +957,10 @@ cargarDesdeHoja().then(() => {
     else if (stock === 0) delete carrito[clave];
   });
   guardarCarrito();
-  renderCatalogo(); renderCarrito(); actualizarContador();
-  poblarSelect(); actualizarLimiteApartado();
+  renderCategoriasDestacadas();
+  renderCatalogo();
+  renderCarrito();
+  actualizarContador();
+  poblarSelect();
+  actualizarLimiteApartado();
 });
